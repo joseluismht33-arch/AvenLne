@@ -1,0 +1,124 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Painel Admin - Dev Only</title>
+  <style>
+    #adminPanel {
+      width: 280px;
+      background: rgba(20,20,20,0.95);
+      color: #fff;
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      font-family: Arial, sans-serif;
+      z-index: 9999;
+      user-select: none;
+    }
+    #panelHeader {
+      padding: 10px;
+      cursor: move;
+      background: linear-gradient(90deg,#2b2b2b,#1f1f1f);
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    #panelHeader .title { font-weight:600; font-size:14px; }
+    #toggleBtn {
+      background:#3b82f6; border:none; color:white; padding:6px 8px; border-radius:6px; cursor:pointer;
+    }
+    #panelBody { padding:12px; display:block; }
+    .btn { display:block; width:100%; margin:6px 0; padding:8px; border-radius:6px; border:none; cursor:pointer; }
+    .danger{ background:#ef4444; color:white; }
+    .primary{ background:#06b6d4; color:#042; }
+    .muted{ background:#9ca3af; color:#111; }
+    label{ font-size:13px; display:block; margin-top:6px; }
+    input[type="text"]{ width:100%; padding:6px; border-radius:6px; border:1px solid #333; background:#111; color:#fff; }
+  </style>
+</head>
+<body>
+
+<div id="adminPanel">
+  <div id="panelHeader">
+    <div class="title">Admin Panel — Dev Only</div>
+    <button id="toggleBtn">Fechar</button>
+  </div>
+
+  <div id="panelBody">
+    <label>Nome do alvo:</label>
+    <input id="targetName" type="text" placeholder="ex: Aven">
+
+    <button class="btn primary" onclick="sendCommand('teleport')">Teleport (x,y,z)</button>
+    <button class="btn primary" onclick="sendCommand('fly')">Toggle Fly</button>
+    <button class="btn primary" onclick="sendCommand('noclip')">Toggle Noclip</button>
+    <button class="btn danger" onclick="sendCommand('kill')">Kill Target</button>
+    <button class="btn muted" onclick="sendCommand('kill_all')">Kill All</button>
+
+    <label>Teleport coords (x,y,z)</label>
+    <input id="coords" type="text" placeholder="100,10,200">
+
+    <hr style="border:0;height:1px;background:#2b2b2b;margin:8px 0">
+
+    <button class="btn" onclick="sendCommand('toggle_car_kill')">Toggle Car Kill</button>
+    <button class="btn" onclick="sendCommand('toggle_car_fly')">Toggle Car Fly</button>
+
+    <p style="font-size:12px;color:#9ca3af;margin-top:8px;">
+      Use apenas em ambiente de desenvolvimento ou com permissão. Comandos devem ser validados no servidor.
+    </p>
+  </div>
+</div>
+
+<script>
+  // Toggle abrir/fechar
+  const panel = document.getElementById('adminPanel');
+  const body = document.getElementById('panelBody');
+  const toggleBtn = document.getElementById('toggleBtn');
+  toggleBtn.addEventListener('click', () => {
+    if (body.style.display === 'none') { body.style.display = 'block'; toggleBtn.textContent = 'Fechar'; }
+    else { body.style.display = 'none'; toggleBtn.textContent = 'Abrir'; }
+  });
+
+  // Draggable
+  (function makeDraggable(){
+    const header = document.getElementById('panelHeader');
+    let dragging=false, startX=0, startY=0, startLeft=0, startTop=0;
+    header.addEventListener('pointerdown', e=>{
+      dragging=true;
+      startX=e.clientX; startY=e.clientY;
+      const rect=panel.getBoundingClientRect();
+      startLeft=rect.left; startTop=rect.top;
+      header.setPointerCapture(e.pointerId);
+    });
+    window.addEventListener('pointermove', e=>{
+      if(!dragging) return;
+      const dx=e.clientX-startX, dy=e.clientY-startY;
+      panel.style.left = (startLeft + dx) + 'px';
+      panel.style.top = (startTop + dy) + 'px';
+      panel.style.right = 'auto';
+      panel.style.bottom = 'auto';
+    });
+    window.addEventListener('pointerup', e=>{
+      dragging=false;
+    });
+  })();
+
+  // Envia comando ao "servidor"
+  async function sendCommand(action){
+    const target = document.getElementById('targetName').value.trim();
+    const coords = document.getElementById('coords').value.trim();
+    const payload = { action, target, coords };
+    console.log('Enviar comando admin (dev only):', payload);
+
+    // --- exemplo: chamada ao seu servidor seguro ---
+    // fetch('/admin/command', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization': 'Bearer <TOKEN_ADMIN>' }, body: JSON.stringify(payload) })
+    //   .then(r=>r.json()).then(console.log).catch(console.error);
+
+    alert('Comando enviado (apenas exemplo): ' + JSON.stringify(payload));
+  }
+</script>
+</body>
+</html>
